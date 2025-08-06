@@ -1,0 +1,5 @@
+/* Custom CSS can go here if needed, otherwise Tailwind CSS from CDN is used. */
+/* Custom CSS for the clear button */
+#clearSearchBtn {
+    transition: color 0.2s ease-in-out;
+}

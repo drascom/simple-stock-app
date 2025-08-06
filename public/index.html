@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Stock Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Font Awesome CDN for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+    <div class="container mx-auto p-4">
+        
+
+        <!-- Navigation Bar -->
+        <nav class="bg-blue-700 p-4 rounded-lg mb-8 shadow-lg flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-white">Simple Stock Tracker</h1>
+            <ul class="flex items-center space-x-8">
+                <li><a href="#stocks" id="navStocks" class="text-white text-xl font-semibold hover:text-blue-200 transition duration-300">Stocks</a></li>
+                <li><a href="#movements" id="navMovements" class="text-white text-xl font-semibold hover:text-blue-200 transition duration-300">Movements</a></li>
+                <li><a href="#add-sheet" id="navAddSheet" class="text-white text-xl font-semibold hover:text-blue-200 transition duration-300">Add Sheet</a></li>
+                <li>
+                    <button id="newItemBtn"
+                            class="bg-green-500 text-white p-2 rounded-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 shadow-lg">
+                        New Item
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Stocks Page -->
+        <div id="stocksPage" class="page-content">
+            <!-- Current Stock Section -->
+            <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+                <div class="flex flex-wrap justify-between items-center mb-4">
+                    <h2 class="text-2xl font-semibold text-gray-700">Current Stock</h2>
+                    <div class="relative my-2 w-full max-w-lg mx-auto">
+                        <input type="text" id="searchBar" placeholder="Search items..."
+                               class="p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 w-full pr-10">
+                        <button id="clearSearchBtn" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 hidden">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center my-2">
+                        <button id="exportPdfBtn"
+                                class="text-red-600 hover:text-red-800 focus:outline-none flex items-center mr-4">
+                            <i class="fas fa-file-pdf mr-1"></i> PDF
+                        </button>
+                        <button id="exportCsvBtn"
+                                class="text-green-600 hover:text-green-800 focus:outline-none flex items-center">
+                            <i class="fas fa-file-csv mr-1"></i> CSV
+                        </button>
+                    </div>
+                </div>
+                <div id="autocompleteSuggestions" class="relative mb-4"></div>
+                <div id="stockList" class="space-y-4">
+                    <!-- Stock items will be loaded here by JavaScript -->
+                    <p class="text-gray-500">Loading stock data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movements Page -->
+        <div id="movementsPage" class="page-content hidden">
+            <div class="bg-white shadow-md rounded-lg p-6 mb-8">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-700">Daily Usage Movements</h2>
+                <div id="movementsList" class="space-y-4">
+                    <p class="text-gray-500">Loading usage history...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Sheet Page -->
+        <div id="addSheetPage" class="page-content hidden">
+            <div class="bg-white shadow-md rounded-lg p-6">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-700">Daily Usage Sheet</h2>
+                <div id="usageSheet" class="space-y-4 mb-6">
+                    <!-- Usage input fields will be loaded here by JavaScript -->
+                    <p class="text-gray-500">Loading usage sheet...</p>
+                </div>
+                <button id="saveUsageBtn"
+                        class="w-full bg-green-600 text-white p-3 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50">
+                    Save Daily Usage
+                </button>
+            </div>
+        </div>
+
+        <!-- Add New Item Modal -->
+        <div id="addItemModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Add New Inventory Item</h2>
+                <form id="addItemFormModal" class="grid grid-cols-1 gap-4">
+                    <input type="text" id="itemNameModal" placeholder="Inventory Item Name" required
+                           class="p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="number" id="piecesPerBoxModal" placeholder="Quantity per Pack" required min="1" value=""
+                           class="p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="number" id="initialBoxesModal" placeholder="Initial Packs" min="0" value=""
+                           class="p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelAddItemModalBtn" class="bg-gray-300 text-gray-800 p-3 rounded-md hover:bg-gray-400">Cancel</button>
+                        <button type="submit"
+                                class="bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                            Add Inventory Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Usage Modal -->
+        <div id="editUsageModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Edit Daily Usage</h2>
+                <div id="modalUsageItems" class="space-y-4 mb-6">
+                    <!-- Usage items for editing will be loaded here -->
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button id="cancelEditBtn" class="bg-gray-300 text-gray-800 p-3 rounded-md hover:bg-gray-400">Cancel</button>
+                    <button id="saveEditBtn" class="bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Item Modal -->
+        <div id="editItemModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-50">
+            <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800">Edit Inventory Item Details</h2>
+                <form id="editItemForm" class="space-y-4">
+                    <div>
+                        <label for="editItemName" class="block text-gray-700 text-sm font-bold mb-2">Inventory Item Name:</label>
+                        <input type="text" id="editItemName" required
+                               class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+                    <div>
+                        <label for="editPiecesPerBox" class="block text-gray-700 text-sm font-bold mb-2">Quantity per Pack:</label>
+                        <input type="number" id="editPiecesPerBox" required min="1"
+                               class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+                    <div>
+                        <label for="editPacksToAdd" class="block text-gray-700 text-sm font-bold mb-2">Packs to Add/Remove:</label>
+                        <input type="number" id="editPacksToAdd" required
+                               class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+                    <div>
+                        <label for="editUnitsToAdd" class="block text-gray-700 text-sm font-bold mb-2">Units to Add/Remove:</label>
+                        <input type="number" id="editUnitsToAdd" required
+                               class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    </div>
+                    <div>
+                        <span class="block text-gray-700 text-sm font-bold mb-2">Update Mode:</span>
+                        <div class="flex items-center">
+                            <input type="radio" id="editModeAdd" name="updateMode" value="add" class="mr-2" checked>
+                            <label for="editModeAdd" class="mr-4">Add to existing units</label>
+                            <input type="radio" id="editModeReplace" name="updateMode" value="replace" class="mr-2">
+                            <label for="editModeReplace">Replace total units</label>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-4">
+                        <button type="button" id="cancelEditItemBtn" class="bg-gray-300 text-gray-800 p-3 rounded-md hover:bg-gray-400">Cancel</button>
+                        <button type="submit" id="saveEditItemBtn" class="bg-blue-600 text-white p-3 rounded-md hover:bg-blue-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
